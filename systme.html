@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hospital Management System</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+  html,body{width:100%;height:100%;overflow:hidden;}
+  body{display:flex;background:#f0f4f8;}
+
+  /* SIDEBAR */
+  #sidebar{width:220px;min-width:220px;height:100vh;background:#0a2a5e;display:flex;flex-direction:column;align-items:center;padding-top:30px;gap:8px;}
+  #sidebar .logo{color:#fff;font-size:18px;font-weight:700;text-align:center;margin-bottom:24px;line-height:1.4;}
+  #sidebar .logo span{color:#4fc3f7;font-size:28px;}
+  .nav-btn{width:85%;padding:12px 16px;border:none;background:transparent;color:#b0c4de;border-radius:8px;cursor:pointer;font-size:14px;text-align:left;display:flex;align-items:center;gap:10px;transition:all .2s;}
+  .nav-btn:hover,.nav-btn.active{background:#1565c0;color:#fff;}
+  .nav-btn .icon{font-size:18px;}
+  .logout-btn{margin-top:auto;margin-bottom:24px;width:85%;padding:12px 16px;border:none;background:#c62828;color:#fff;border-radius:8px;cursor:pointer;font-size:14px;text-align:left;display:flex;align-items:center;gap:10px;}
+  .logout-btn:hover{background:#b71c1c;}
+
+  /* MAIN */
+  #main{flex:1;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+  #topbar{background:#fff;padding:14px 28px;border-bottom:1px solid #dde3ec;display:flex;justify-content:space-between;align-items:center;}
+  #topbar h2{color:#0a2a5e;font-size:18px;}
+  #topbar .user{color:#555;font-size:13px;}
+  #content{flex:1;overflow:hidden;padding:24px;background:#f0f4f8;}
+
+  /* PAGES */
+  .page{display:none;height:100%;}
+  .page.active{display:flex;flex-direction:column;gap:16px;}
+
+  /* DASHBOARD */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .stat-card{background:#fff;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .stat-card .num{font-size:32px;font-weight:700;color:#0a2a5e;}
+  .stat-card .lbl{font-size:13px;color:#777;}
+  .stat-card .ico{font-size:28px;}
+  .dash-bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;overflow:hidden;}
+  .card{background:#fff;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow:hidden;display:flex;flex-direction:column;}
+  .card h3{color:#0a2a5e;margin-bottom:12px;font-size:15px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{background:#e8f0fe;color:#0a2a5e;padding:8px;text-align:left;}
+  td{padding:8px;border-bottom:1px solid #f0f0f0;color:#444;}
+  .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+  .badge.green{background:#e8f5e9;color:#2e7d32;}
+  .badge.orange{background:#fff3e0;color:#e65100;}
+  .badge.blue{background:#e3f2fd;color:#1565c0;}
+
+  /* FORM PAGE */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .form-group{display:flex;flex-direction:column;gap:6px;}
+  .form-group.full{grid-column:1/-1;}
+  label{font-size:13px;color:#555;font-weight:600;}
+  input,select,textarea{padding:10px 12px;border:1px solid #dde3ec;border-radius:6px;font-size:13px;outline:none;background:#fafafa;width:100%;}
+  input:focus,select:focus,textarea:focus{border-color:#1565c0;background:#fff;}
+  textarea{resize:none;height:80px;}
+  .ai-box{background:#e3f2fd;border:1px solid #90caf9;border-radius:8px;padding:14px;font-size:13px;color:#1a237e;min-height:60px;}
+  .ai-box b{display:block;margin-bottom:6px;color:#0d47a1;}
+  .btn{padding:10px 22px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;}
+  .btn-primary{background:#1565c0;color:#fff;}
+  .btn-primary:hover{background:#0d47a1;}
+  .btn-ai{background:#4fc3f7;color:#0a2a5e;}
+  .btn-ai:hover{background:#29b6f6;}
+  .btn-row{display:flex;gap:12px;align-items:center;}
+  .form-scroll{overflow-y:auto;flex:1;}
+
+  /* REPORT PAGE */
+  .report-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .report-table-wrap{flex:1;overflow:auto;background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .ai-summary-box{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:14px;font-size:13px;color:#1b5e20;}
+  .ai-summary-box b{display:block;margin-bottom:6px;}
+  .spinner{display:inline-block;width:16px;height:16px;border:2px solid #aaa;border-top-color:#1565c0;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* LOGOUT MODAL */
+  #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;justify-content:center;align-items:center;}
+  #modal.show{display:flex;}
+  .modal-box{background:#fff;border-radius:12px;padding:36px 40px;text-align:center;max-width:340px;width:90%;}
+  .modal-box h3{color:#0a2a5e;margin-bottom:10px;font-size:20px;}
+  .modal-box p{color:#666;font-size:14px;margin-bottom:24px;}
+  .modal-btns{display:flex;gap:12px;justify-content:center;}
+  .btn-danger{background:#c62828;color:#fff;}
+  .btn-danger:hover{background:#b71c1c;}
+  .btn-outline{background:#fff;color:#555;border:1px solid #ccc;}
+  .btn-outline:hover{background:#f5f5f5;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo"><span>🏥</span><br/>Hospital<br/>Management</div>
+  <button class="nav-btn active" onclick="showPage('dashboard',this)"><span class="icon">📊</span> Dashboard</button>
+  <button class="nav-btn" onclick="showPage('form',this)"><span class="icon">📋</span> Patient Form</button>
+  <button class="nav-btn" onclick="showPage('report',this)"><span class="icon">📁</span> Reports</button>
+  <button class="logout-btn" onclick="showModal()"><span class="icon">🚪</span> Log Out</button>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <h2 id="page-title">Dashboard</h2>
+    <div class="user">👤 Dr. Admin &nbsp;|&nbsp; <span id="clock"></span></div>
+  </div>
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats">
+        <div class="stat-card"><span class="ico">🧑‍⚕️</span><div class="num">1,248</div><div class="lbl">Total Patients</div></div>
+        <div class="stat-card"><span class="ico">👨‍⚕️</span><div class="num">84</div><div class="lbl">Doctors</div></div>
+        <div class="stat-card"><span class="ico">📅</span><div class="num">312</div><div class="lbl">Appointments Today</div></div>
+        <div class="stat-card"><span class="ico">🛏️</span><div class="num">56</div><div class="lbl">Beds Available</div></div>
+      </div>
+      <div class="dash-bottom">
+        <div class="card">
+          <h3>Recent Patients</h3>
+          <table>
+            <thead><tr><th>Name</th><th>Age</th><th>Dept</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Ali Hassan</td><td>34</td><td>Cardiology</td><td><span class="badge green">Stable</span></td></tr>
+              <tr><td>Fatima Omar</td><td>28</td><td>Maternity</td><td><span class="badge blue">Admitted</span></td></tr>
+              <tr><td>Yusuf Abdi</td><td>52</td><td>Surgery</td><td><span class="badge orange">Critical</span></td></tr>
+              <tr><td>Halimo Warsame</td><td>19</td><td>General</td><td><span class="badge green">Discharged</span></td></tr>
+              <tr><td>Mohamed Farah</td><td>45</td><td>Neurology</td><td><span class="badge blue">Admitted</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Today's Appointments</h3>
+          <table>
+            <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Dept</th></tr></thead>
+            <tbody>
+              <tr><td>08:00</td><td>Amina Said</td><td>Dr. Khalid</td><td>ENT</td></tr>
+              <tr><td>09:30</td><td>Ibrahim Muse</td><td>Dr. Nimo</td><td>Pediatrics</td></tr>
+              <tr><td>11:00</td><td>Safia Duale</td><td>Dr. Ahmed</td><td>Cardiology</td></tr>
+              <tr><td>13:00</td><td>Omar Jama</td><td>Dr. Liban</td><td>Orthopedics</td></tr>
+              <tr><td>15:30</td><td>Deeqa Hassan</td><td>Dr. Khalid</td><td>ENT</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT FORM -->
+    <div class="page" id="page-form">
+      <div class="card form-scroll">
+        <h3>Register New Patient</h3><br/>
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name</label><input id="f-name" type="text" placeholder="e.g. Ali Hassan"/></div>
+          <div class="form-group"><label>Age</label><input id="f-age" type="number" placeholder="e.g. 35"/></div>
+          <div class="form-group"><label>Gender</label>
+            <select id="f-gender"><option value="">Select</option><option>Male</option><option>Female</option></select>
+          </div>
+          <div class="form-group"><label>Department</label>
+            <select id="f-dept"><option value="">Select</option><option>General</option><option>Cardiology</option><option>Surgery</option><option>Pediatrics</option><option>Maternity</option><option>Neurology</option><option>Orthopedics</option><option>ENT</option></select>
+          </div>
+          <div class="form-group"><label>Phone</label><input id="f-phone" type="text" placeholder="+252..."/></div>
+          <div class="form-group"><label>Admission Date</label><input id="f-date" type="date"/></div>
+          <div class="form-group full"><label>Symptoms / Chief Complaint</label><textarea id="f-symptoms" placeholder="Describe patient symptoms..."></textarea></div>
+          <div class="form-group full">
+            <label>AI Diagnosis Suggestion</label>
+            <div class="ai-box" id="ai-diagnosis"><b>🤖 AI Assistant</b>Fill in the symptoms above and click "Get AI Suggestion".</div>
+          </div>
+          <div class="form-group full">
+            <div class="btn-row">
+              <button class="btn btn-ai" onclick="getAIDiagnosis()">🤖 Get AI Suggestion</button>
+              <button class="btn btn-primary" onclick="submitForm()">✅ Register Patient</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-report">
+      <div class="report-top">
+        <select id="rep-filter" style="padding:10px;border:1px solid #dde3ec;border-radius:6px;font-size:13px;">
+          <option>All Departments</option><option>Cardiology</option><option>Surgery</option><option>Pediatrics</option><option>Maternity</option><option>General</option>
+        </select>
+        <select id="rep-status" style="padding:10px;border:1px solid #dde3ec;border-radius:6px;font-size:13px;">
+          <option>All Status</option><option>Stable</option><option>Critical</option><option>Admitted</option><option>Discharged</option>
+        </select>
+        <button class="btn btn-ai" onclick="getSummary()">🤖 Summary</button>
+        <button class="btn btn-primary" onclick="printReport()">🖨️ Print</button>
+      </div>
+      <div id="ai-summary-area" style="display:none;" class="ai-summary-box"><b>🤖 AI Report Summary</b><span id="ai-summary-text"></span></div>
+      <div class="report-table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Age</th><th>Gender</th><th>Department</th><th>Admitted</th><th>Status</th></tr></thead>
+          <tbody id="report-body">
+            <tr><td>001</td><td>Ali Hassan</td><td>34</td><td>Male</td><td>Cardiology</td><td>2026-05-10</td><td><span class="badge green">Stable</span></td></tr>
+            <tr><td>002</td><td>Fatima Omar</td><td>28</td><td>Female</td><td>Maternity</td><td>2026-05-14</td><td><span class="badge blue">Admitted</span></td></tr>
+            <tr><td>003</td><td>Yusuf Abdi</td><td>52</td><td>Male</td><td>Surgery</td><td>2026-05-12</td><td><span class="badge orange">Critical</span></td></tr>
+            <tr><td>004</td><td>Halimo Warsame</td><td>19</td><td>Female</td><td>General</td><td>2026-05-09</td><td><span class="badge green">Discharged</span></td></tr>
+            <tr><td>005</td><td>Mohamed Farah</td><td>45</td><td>Male</td><td>Neurology</td><td>2026-05-15</td><td><span class="badge blue">Admitted</span></td></tr>
+            <tr><td>006</td><td>Safia Duale</td><td>31</td><td>Female</td><td>Cardiology</td><td>2026-05-13</td><td><span class="badge green">Stable</span></td></tr>
+            <tr><td>007</td><td>Omar Jama</td><td>60</td><td>Male</td><td>Pediatrics</td><td>2026-05-11</td><td><span class="badge orange">Critical</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- LOGOUT MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <h3>🚪 Log Out</h3>
+    <p>Are you sure you want to log out of the Hospital Management System?</p>
+    <div class="modal-btns">
+      <button class="btn btn-danger" onclick="doLogout()">Yes, Log Out</button>
+      <button class="btn btn-outline" onclick="hideModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Clock
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.toLocaleTimeString();
+}
+setInterval(updateClock,1000);updateClock();
+
+// Navigation
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  const titles={dashboard:'Dashboard',form:'Patient Form',report:'Reports'};
+  document.getElementById('page-title').textContent=titles[id]||id;
+}
+
+// Logout modal
+function showModal(){document.getElementById('modal').classList.add('show');}
+function hideModal(){document.getElementById('modal').classList.remove('show');}
+function doLogout(){
+  document.body.innerHTML='<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;background:#0a2a5e;color:#fff;gap:16px;"><div style="font-size:60px">🏥</div><h2>You have been logged out.</h2><p style="color:#90caf9">Thank you for using Hospital Management System.</p></div>';
+}
+
+// AI Diagnosis
+async function getAIDiagnosis(){
+  const symptoms=document.getElementById('f-symptoms').value.trim();
+  const age=document.getElementById('f-age').value;
+  const gender=document.getElementById('f-gender').value;
+  const box=document.getElementById('ai-diagnosis');
+  if(!symptoms){box.innerHTML='<b>🤖 AI Assistant</b>Please enter symptoms first.';return;}
+  box.innerHTML='<b>🤖 AI Assistant</b><span class="spinner"></span> Analyzing symptoms...';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:`You are a clinical assistant AI in a hospital system. A patient is:\n- Age: ${age||'unknown'}\n- Gender: ${gender||'unknown'}\n- Symptoms: ${symptoms}\n\nProvide a brief, professional differential diagnosis suggestion (2-3 possible conditions) and recommended next steps. Keep it concise and clearly structured. Format as plain text, no markdown.`}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.map(i=>i.text||'').join('\n')||'No response.';
+    box.innerHTML='<b>🤖 AI Suggestion</b>'+text.replace(/\n/g,'<br/>');
+  }catch(e){box.innerHTML='<b>🤖 AI Assistant</b>Error connecting to AI. Please try again.';}
+}
+
+// Submit form
+function submitForm(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('Please enter patient name.');return;}
+  alert('✅ Patient "'+name+'" has been registered successfully!');
+  document.querySelectorAll('#page-form input,#page-form select,#page-form textarea').forEach(el=>el.value='');
+  document.getElementById('ai-diagnosis').innerHTML='<b>🤖 AI Assistant</b>Fill in the symptoms above and click "Get AI Suggestion".';
+}
+
+// AI Report Summary
+async function getAISummary(){
+  const dept=document.getElementById('rep-filter').value;
+  const status=document.getElementById('rep-status').value;
+  const area=document.getElementById('ai-summary-area');
+  const txt=document.getElementById('ai-summary-text');
+  area.style.display='block';
+  txt.innerHTML=' <span class="spinner"></span> Generating summary...';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:`You are a hospital data analyst AI. Generate a brief professional summary report for:\n- Department filter: ${dept}\n- Status filter: ${status}\n- Total patients shown: 7\n- Departments present: Cardiology (2), Surgery (1), Maternity (1), General (1), Neurology (1), Pediatrics (1)\n- Status breakdown: Stable (2), Admitted (2), Critical (2), Discharged (1)\n\nWrite a concise 3-4 sentence executive summary with key observations and a recommendation. Plain text only.`}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.map(i=>i.text||'').join('\n')||'No summary generated.';
+    txt.innerHTML=' '+text.replace(/\n/g,'<br/>');
+  }catch(e){txt.innerHTML=' Error generating summary. Please try again.';}
+}
+
+function printReport(){window.print();}
+</script>
+</body>
+</html>
